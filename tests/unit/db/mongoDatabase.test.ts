@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { databaseConfig } from './consts.js';
-import { MongoDatabase } from '../../../src/db/mongoDatabase.js';
 import { MongoNetworkError, MongoServerError } from 'mongodb';
+import { MongoDatabase } from '../../../src/db/mongoDatabase.js';
 import { StorageUnavailable } from '../../../src/errors/storageUnavailable.js';
 
 describe('MongoDatabase failures', () => {

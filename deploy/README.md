@@ -83,7 +83,7 @@ In the repository the image tag is `main`, the newest merge. CI writes the exact
 ## Rules for this folder
 
 - Never add a secret value, or the name of a real cluster or domain.
-- A new setting that is not secret goes into `config.env`.
+- A new setting that is not secret goes into `config.env`; see [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 - On a change to `config.env` the ConfigMap gets a new name, so the instances restart by themselves. A changed Secret needs a restart.
 - `deployment.yaml` allows an instance far more memory than it uses at rest: a large pattern is unpacked in memory, and several may arrive at once.
 - The short pause before shutdown in `deployment.yaml` lets an instance keep answering while traffic is moved away from it.

@@ -1,11 +1,16 @@
 import { readUpload } from './readUpload.js';
 import type { SessionRequest } from '../auth/types.js';
-import { noSuchPattern, patternsPath } from './consts.js';
 import express, { Router, type Response } from 'express';
+import { noSuchPattern, patternsPath } from './consts.js';
 import type { IPatternsManager } from '../managers/types.js';
 import { validateRename } from '../validation/validateRename.js';
 import { validatePattern } from '../validation/validatePattern.js';
-import type { CrosslyDataModel, RenamePatternRequest } from '@textyly/crossly-private-persistence-contracts';
+import type {
+    CrosslyDataModel,
+    ListPatternsResponse,
+    RenamePatternRequest,
+    CreatePatternResponse,
+} from '@textyly/crossly-private-persistence-contracts';
 
 export class PatternsController {
     public readonly router: Router = Router();
@@ -25,7 +30,8 @@ export class PatternsController {
         const clientId = req.clientId as string;
         const patterns = await this.manager.list(clientId);
 
-        res.json({ patterns });
+        const answer: ListPatternsResponse = { patterns };
+        res.json(answer);
     }
 
     private async get(req: SessionRequest, res: Response): Promise<void> {
@@ -46,7 +52,9 @@ export class PatternsController {
         const model = req.body as CrosslyDataModel;
         const id = await this.manager.create(clientId, model);
 
-        res.status(201).location(`${patternsPath}/${id}`).json({ id });
+        const address = `${patternsPath}/${id}`;
+        const answer: CreatePatternResponse = { id };
+        res.status(201).location(address).json(answer);
     }
 
     private async replace(req: SessionRequest, res: Response): Promise<void> {
