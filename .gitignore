@@ -10,3 +10,6 @@
 
 # Claude context files
 CLAUDE.md
+
+# Local settings (never commit)
+.env

@@ -1,145 +1,86 @@
-import express, { Router, type NextFunction, type Request, type Response } from "express";
-import { BadRequestError } from "../errors.js";
-import type { IValidator } from "../validation/types.js";
-import type { IPatternsManager } from "../managers/types.js";
+import { readUpload } from './readUpload.js';
+import type { SessionRequest } from '../auth/types.js';
+import { noSuchPattern, patternsPath } from './consts.js';
+import express, { Router, type Response } from 'express';
+import type { IPatternsManager } from '../managers/types.js';
+import { validateRename } from '../validation/validateRename.js';
+import { validatePattern } from '../validation/validatePattern.js';
+import type { CrosslyDataModel, RenamePatternRequest } from '@textyly/crossly-private-persistence-contracts';
 
-/** Upper bound for gzip request bodies. */
-const MAX_BODY: string = "16mb";
-
-/**
- * HTTP surface mirroring crossly.persistence.service's REST API, mounted under
- * `/api/v1/patterns`:
- *   GET    /                -> list HATEOAS links
- *   GET    /:id             -> gzip data model (application/octet-stream)
- *   POST   /                -> create from gzip body (201 + Location + { link })
- *   PUT    /:id             -> replace from gzip body (200/404)
- *   PATCH  /:id             -> rename ({ name }) (200/404)
- *   DELETE /:id             -> delete (204/404)
- */
 export class PatternsController {
-    public readonly router: Router;
+    public readonly router: Router = Router();
 
-    public constructor(
-        private readonly manager: IPatternsManager,
-        private readonly validator: IValidator,
-    ) {
-        this.router = Router();
-        this.registerRoutes();
-    }
-
-    private registerRoutes(): void {
-        // create/replace receive raw gzip bytes; rename is JSON. Content-Encoding is
-        // stripped first (see stripContentEncoding) so the body parser neither inflates
-        // nor rejects gzip bodies — the manager decompresses them manually, exactly like
-        // the .NET service (which ignores Content-Encoding and gunzips the raw body).
-        const raw = express.raw({ type: "*/*", limit: MAX_BODY });
+    public constructor(private readonly manager: IPatternsManager) {
         const json = express.json();
 
-        this.router.get("/", this.getAll);
-        this.router.get("/:id", this.getById);
-        this.router.post("/", this.stripContentEncoding, raw, this.create);
-        this.router.put("/:id", this.stripContentEncoding, raw, this.replace);
-        this.router.patch("/:id", json, this.rename);
-        this.router.delete("/:id", this.delete);
+        this.router.get('/', this.list.bind(this));
+        this.router.get('/:id', this.get.bind(this));
+        this.router.post('/', readUpload, validatePattern, this.create.bind(this));
+        this.router.put('/:id', readUpload, validatePattern, this.replace.bind(this));
+        this.router.patch('/:id', json, validateRename, this.rename.bind(this));
+        this.router.delete('/:id', this.delete.bind(this));
     }
 
-    private readonly getAll = async (req: Request, res: Response): Promise<void> => {
-        const links = await this.manager.getAll(req.clientId as string);
-        res.status(200).json({ links });
-    };
+    private async list(req: SessionRequest, res: Response): Promise<void> {
+        const clientId = req.clientId as string;
+        const patterns = await this.manager.list(clientId);
 
-    private readonly getById = async (req: Request, res: Response): Promise<void> => {
-        const id = req.params.id;
-        if (!this.validator.isValidId(id)) {
-            res.status(400).json({ error: "id is not valid" });
-            return;
-        }
-
-        const compressed = await this.manager.getById(id, req.clientId as string);
-        if (!compressed) {
-            res.status(404).end();
-            return;
-        }
-
-        res.status(200).type("application/octet-stream").send(compressed);
-    };
-
-    private readonly create = async (req: Request, res: Response): Promise<void> => {
-        const body = this.requireBuffer(req);
-        if (!body) {
-            res.status(400).json({ error: "data model is invalid" });
-            return;
-        }
-
-        try {
-            const link = await this.manager.create(body, req.clientId as string);
-            res.status(201).location(link.getById).json({ link });
-        } catch (error) {
-            this.handleError(error, res);
-        }
-    };
-
-    private readonly replace = async (req: Request, res: Response): Promise<void> => {
-        const id = req.params.id;
-        if (!this.validator.isValidId(id)) {
-            res.status(400).json({ error: "id is not valid" });
-            return;
-        }
-
-        const body = this.requireBuffer(req);
-        if (!body) {
-            res.status(400).json({ error: "data model is invalid" });
-            return;
-        }
-
-        try {
-            const replaced = await this.manager.replace(id, body, req.clientId as string);
-            res.status(replaced ? 200 : 404).end();
-        } catch (error) {
-            this.handleError(error, res);
-        }
-    };
-
-    private readonly rename = async (req: Request, res: Response): Promise<void> => {
-        const id = req.params.id;
-        const name = req.body?.name as string | undefined;
-
-        if (!this.validator.isValidId(id) || !this.validator.isValidName(name)) {
-            res.status(400).json({ error: "id or name is not valid" });
-            return;
-        }
-
-        const renamed = await this.manager.rename(id, name as string, req.clientId as string);
-        res.status(renamed ? 200 : 404).end();
-    };
-
-    private readonly delete = async (req: Request, res: Response): Promise<void> => {
-        const id = req.params.id;
-        if (!this.validator.isValidId(id)) {
-            res.status(400).json({ error: "id is not valid" });
-            return;
-        }
-
-        const deleted = await this.manager.delete(id, req.clientId as string);
-        res.status(deleted ? 204 : 404).end();
-    };
-
-    private readonly stripContentEncoding = (req: Request, _res: Response, next: NextFunction): void => {
-        // The body is always raw gzip; removing Content-Encoding stops the body parser
-        // from inflating or rejecting it, so the manager can decompress it manually.
-        delete req.headers["content-encoding"];
-        next();
-    };
-
-    private requireBuffer(req: Request): Buffer | undefined {
-        return Buffer.isBuffer(req.body) && req.body.length > 0 ? req.body : undefined;
+        res.json({ patterns });
     }
 
-    private handleError(error: unknown, res: Response): void {
-        if (error instanceof BadRequestError) {
-            res.status(400).json({ error: error.message });
+    private async get(req: SessionRequest, res: Response): Promise<void> {
+        const clientId = req.clientId as string;
+        const id = req.params.id as string;
+        const body = await this.manager.get(id, clientId);
+
+        if (!body) {
+            res.status(404).json(noSuchPattern);
             return;
         }
-        res.status(500).end();
+
+        res.type('application/octet-stream').send(body);
+    }
+
+    private async create(req: SessionRequest, res: Response): Promise<void> {
+        const clientId = req.clientId as string;
+        const model = req.body as CrosslyDataModel;
+        const id = await this.manager.create(clientId, model);
+
+        res.status(201).location(`${patternsPath}/${id}`).json({ id });
+    }
+
+    private async replace(req: SessionRequest, res: Response): Promise<void> {
+        const clientId = req.clientId as string;
+        const id = req.params.id as string;
+        const model = req.body as CrosslyDataModel;
+        const replaced = await this.manager.replace(id, clientId, model);
+
+        this.answerChange(res, replaced, 200);
+    }
+
+    private async rename(req: SessionRequest, res: Response): Promise<void> {
+        const clientId = req.clientId as string;
+        const id = req.params.id as string;
+        const { name } = req.body as RenamePatternRequest;
+        const renamed = await this.manager.rename(id, clientId, name);
+
+        this.answerChange(res, renamed, 200);
+    }
+
+    private async delete(req: SessionRequest, res: Response): Promise<void> {
+        const clientId = req.clientId as string;
+        const id = req.params.id as string;
+        const deleted = await this.manager.delete(id, clientId);
+
+        this.answerChange(res, deleted, 204);
+    }
+
+    private answerChange(res: Response, found: boolean, status: number): void {
+        if (!found) {
+            res.status(404).json(noSuchPattern);
+            return;
+        }
+
+        res.status(status).end();
     }
 }

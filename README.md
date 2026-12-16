@@ -1,35 +1,28 @@
 # crossly.private.persistence.service
 
-Express.js re-implementation of `crossly.persistence.service` (the .NET app): durable storage of
-private cross-stitch **patterns**, mirroring its REST API, HATEOAS links, gzip transport and MongoDB
-storage — but built on our standard service structure (controllers → managers → repository).
+Keeps each Crossly client's cross-stitch patterns, and serves them over HTTP. It is one of the Crossly services.
 
-## Endpoints (mounted under `/api/v1/patterns`)
+It keeps them in MongoDB. It does not sign users in: it asks the Crossly Auth service who a request belongs to. The routes are in [`src/controllers/`](src/controllers/README.md).
 
-| Method | Route | Purpose |
-|--------|-------|---------|
-| GET | `/` | List HATEOAS links, one per stored pattern |
-| GET | `/:id` | The pattern data model, gzip-compressed (`application/octet-stream`); `404`/`400` otherwise |
-| POST | `/` | Create from a gzip body → `201` + `Location` + `{ link }`; `400` if invalid |
-| PUT | `/:id` | Replace from a gzip body (matches id **and** name) → `200`/`404`; `400` if invalid |
-| PATCH | `/:id/rename` | Rename via `{ newName }` → `200`/`404` |
-| DELETE | `/:id` | Delete → `204`/`404` |
+## Test
 
-Plus `GET /health`.
+```
+npm install
+npm test
+```
 
-## Storage
+The unit tests need nothing running.
 
-MongoDB `CrosslyDb` / `DataModels` (same as the .NET service, so it shares data). Override the
-connection with `MONGO_URI` (default `mongodb://127.0.0.1:27017`). Pattern data models are stored as
-structured documents with generated `ObjectId` ids; a `version` gate (`0.0.0.1`) guards the schema.
+## Run
 
-## Scripts
+It needs a MongoDB server and the Auth service. Copy `.env.example` to `.env`, point it at them, then:
 
-- `npm run build` — build contracts then the service
-- `npm start` — build and run on port **5003**
-- `npm test` — unit + integration tests (no database required; integration uses an in-memory repository)
-- `npm run test:unit` / `npm run test:integration`
+```
+npm start
+```
+
+What is still to be done, including starting everything with one command, is in [PLAN.md](PLAN.md).
 
 ## License
 
-Apache-2.0
+Apache-2.0, see [LICENSE](LICENSE).

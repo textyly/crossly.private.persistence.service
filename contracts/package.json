@@ -1,7 +1,7 @@
 {
   "name": "@textyly/crossly-private-persistence-contracts",
-  "version": "0.0.2",
-  "description": "Shared contracts (pattern data model + HATEOAS links) for the Crossly Private Persistence service, consumable by clients such as crossly.ui.",
+  "version": "0.1.0",
+  "description": "Shared contracts (pattern data model and API answers) for the Crossly Private Persistence service, consumable by clients such as crossly.ui.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
