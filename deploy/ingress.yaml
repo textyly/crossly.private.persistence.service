@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: crossly-patterns
+  labels:
+    app.kubernetes.io/name: crossly-patterns
+    app.kubernetes.io/component: patterns
+    app.kubernetes.io/part-of: crossly
+spec:
+  rules:
+    - host: crossly.localhost
+      http:
+        paths:
+          - path: /api/v1/patterns
+            pathType: Prefix
+            backend:
+              service:
+                name: crossly-patterns
+                port:
+                  name: http
