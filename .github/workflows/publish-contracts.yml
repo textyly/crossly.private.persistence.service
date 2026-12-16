@@ -1,0 +1,54 @@
+name: Test and publish contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - contracts/src/**
+      - contracts/package.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-contracts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+      - run: docker compose up -d --wait test-database test-auth
+      - run: npm run compile:tests
+      - run: node --env-file=.env.test node_modules/mocha/bin/mocha.js "dist-tests/tests/**/*.test.js"
+
+      - name: Build the contracts package
+        working-directory: contracts
+        run: |
+          npm ci
+          npm run compile
+
+      - name: Publish when this version is not on npm yet
+        working-directory: contracts
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already published"
+          else
+            npm publish
+          fi

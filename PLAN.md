@@ -9,9 +9,9 @@ Patterns are kept in MongoDB, one document per pattern: the needle paths compres
 - [x] **1. Code.** The template's structure with MongoDB and migrations, sessions checked with the Auth service, and unit tests. Done when the unit tests pass.
 - [x] **2. Local experience.** `compose.yaml` with the latest stable MongoDB and the Auth service, the `setup` and `start` scripts, running and debugging from VS Code, and integration tests. Done when a fresh clone runs with F5.
 - [x] **3. Image and manifests.** `Dockerfile`, `.dockerignore` and `deploy/`. Done when the image runs and the manifests render.
-- [ ] **4. CI.** Tests, image, smoke test, vulnerability scan, manifests, contracts check and publishing. Done when a pull request is checked automatically.
+- [x] **4. CI.** Tests, image, smoke test, vulnerability scan, manifests, contracts check and publishing. Done when a pull request is checked automatically.
 - [ ] **5. Documentation.** `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and a `README.md` per folder. Done when a newcomer finds their way from the root to the code.
-- [ ] **6. GitHub and npm.** `main` protected with the CI checks required, trusted publishing of the contracts, a public image. Done when a merge publishes everything.
+- [ ] **6. GitHub and npm.** `main` protected with the CI checks required, trusted publishing of the contracts, a public image. Done when a merge publishes everything. The package's owner sets the trusted publisher on npmjs.com, and the first publish is started by hand, since no merge triggers it.
 - [ ] **7. Deployment**, by whoever operates an instance. A database, the secrets and network rules. Done when a pattern can be saved and read through the public address.
 
 ## Elsewhere
