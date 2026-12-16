@@ -11,7 +11,7 @@ Patterns are kept in MongoDB, one document per pattern: the needle paths compres
 - [x] **3. Image and manifests.** `Dockerfile`, `.dockerignore` and `deploy/`. Done when the image runs and the manifests render.
 - [x] **4. CI.** Tests, image, smoke test, vulnerability scan, manifests, contracts check and publishing. Done when a pull request is checked automatically.
 - [x] **5. Documentation.** `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and a `README.md` per folder. Done when a newcomer finds their way from the root to the code.
-- [ ] **6. GitHub and npm.** `main` protected with the CI checks required, trusted publishing of the contracts, a public image. Done when a merge publishes everything. The package's owner sets the trusted publisher on npmjs.com, and the first publish is started by hand, since no merge triggers it.
+- [x] **6. GitHub and npm.** `main` protected with the CI checks required, trusted publishing of the contracts, a public image. Done when a merge publishes everything. The package's owner sets the trusted publisher on npmjs.com, and the first publish is started by hand, since no merge triggers it.
 - [ ] **7. Deployment**, by whoever operates an instance. A database, the secrets and network rules. Done when a pattern can be saved and read through the public address.
 
 ## Elsewhere
