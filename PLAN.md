@@ -7,7 +7,7 @@ Patterns are kept in MongoDB, one document per pattern: the needle paths compres
 ## Steps
 
 - [x] **1. Code.** The template's structure with MongoDB and migrations, sessions checked with the Auth service, and unit tests. Done when the unit tests pass.
-- [ ] **2. Local experience.** `compose.yaml` with MongoDB and the Auth service, the `setup` and `start` scripts, running and debugging from VS Code, and integration tests. Done when a fresh clone runs with F5.
+- [x] **2. Local experience.** `compose.yaml` with the latest stable MongoDB and the Auth service, the `setup` and `start` scripts, running and debugging from VS Code, and integration tests. Done when a fresh clone runs with F5.
 - [ ] **3. Image and manifests.** `Dockerfile`, `.dockerignore` and `deploy/`. Done when the image runs and the manifests render.
 - [ ] **4. CI.** Tests, image, smoke test, vulnerability scan, manifests, contracts check and publishing. Done when a pull request is checked automatically.
 - [ ] **5. Documentation.** `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and a `README.md` per folder. Done when a newcomer finds their way from the root to the code.

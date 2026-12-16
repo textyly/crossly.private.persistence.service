@@ -1,0 +1,110 @@
+name: crossly-patterns
+
+services:
+  patterns-database:
+    image: mongo:9
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: patterns
+      MONGO_INITDB_ROOT_PASSWORD: patterns
+    ports:
+      - "127.0.0.1:25003:27017"
+    volumes:
+      - patterns-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --host $$(hostname) -u patterns -p patterns --authenticationDatabase admin --eval 'db.runCommand({ ping: 1 })'"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  test-database:
+    image: mongo:9
+    profiles: ["tests"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: test
+    ports:
+      - "127.0.0.1:25103:27017"
+    tmpfs:
+      - /data/db
+      - /data/configdb
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --host $$(hostname) -u root -p test --authenticationDatabase admin --eval 'db.runCommand({ ping: 1 })'"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  auth:
+    image: ghcr.io/textyly/crossly-auth:main
+    pull_policy: always
+    depends_on:
+      auth-database:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://auth:auth@auth-database:5432/auth
+      DATABASE_CONNECT_TIMEOUT_MS: 5000
+      DATABASE_QUERY_TIMEOUT_MS: 5000
+      CROSSLY_PUBLIC_URL: http://localhost:5001
+      OTEL_SDK_DISABLED: "true"
+    ports:
+      - "127.0.0.1:5001:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  auth-database:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+      POSTGRES_DB: auth
+    volumes:
+      - auth-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "auth"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  test-auth:
+    image: ghcr.io/textyly/crossly-auth:main
+    pull_policy: always
+    profiles: ["tests"]
+    depends_on:
+      test-auth-database:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://auth:auth@test-auth-database:5432/auth
+      DATABASE_CONNECT_TIMEOUT_MS: 5000
+      DATABASE_QUERY_TIMEOUT_MS: 5000
+      CROSSLY_PUBLIC_URL: http://localhost:25203
+      OTEL_SDK_DISABLED: "true"
+    ports:
+      - "127.0.0.1:25203:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  test-auth-database:
+    image: postgres:19-alpine
+    profiles: ["tests"]
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+      POSTGRES_DB: auth
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "auth"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  patterns-data:
+  auth-data:

@@ -10,12 +10,17 @@
     "compile": "tsc --version && tsc -p tsconfig.build.json",
     "build:contracts": "tsc -p contracts/tsconfig.json",
     "build": "npm i && npm run compile",
-    "start": "npm run env && npm run build && node --env-file-if-exists=.env --import ./dist/telemetry/start.js dist/main.js",
+    "start": "npm run setup && node --env-file-if-exists=.env --import ./dist/telemetry/start.js dist/main.js",
+    "setup": "npm run env && npm run services && npm run build",
     "env": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('.env')) fs.copyFileSync('.env.example', '.env')\"",
+    "services": "docker compose up -d --wait",
+    "services:test": "docker compose up -d --wait test-database test-auth",
+    "setup:integration-tests": "npm run services:test && npm run build:all",
     "precompile:tests": "node -e \"require('node:fs').rmSync('dist-tests', { recursive: true, force: true })\" && npm run build:contracts",
     "compile:tests": "tsc --version && tsc -p tsconfig.test.json",
     "build:all": "npm run build && npm run compile:tests",
-    "test": "npm run build:all && mocha \"dist-tests/tests/unit/**/*.test.js\""
+    "test": "npm run build:all && mocha \"dist-tests/tests/unit/**/*.test.js\"",
+    "test:integration": "npm run services:test && npm run build:all && node --env-file=.env.test node_modules/mocha/bin/mocha.js \"dist-tests/tests/integration/**/*.test.js\""
   },
   "repository": {
     "type": "git",
