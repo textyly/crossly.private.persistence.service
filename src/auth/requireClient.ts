@@ -1,35 +1,30 @@
-import type { NextFunction, Request, Response } from "express";
-import { SESSION_COOKIE, verifySession } from "./session.js";
+import { SESSION_COOKIE, sessionErrors } from './consts.js';
+import type { IClientResolver, SessionRequest } from './types.js';
+import type { NextFunction, RequestHandler, Response } from 'express';
 
-// Attach the verified clientId to the Express request so route handlers can read
-// `req.clientId` after this middleware has run. (No guest flag — this service is
-// identity-agnostic; how the caller authenticated is the auth service's concern.)
-declare global {
-    // eslint-disable-next-line @typescript-eslint/no-namespace
-    namespace Express {
-        interface Request {
-            clientId?: string;
+export function requireClient(resolver: IClientResolver): RequestHandler {
+    return async (req: SessionRequest, res: Response, next: NextFunction): Promise<void> => {
+        const sessionId: unknown = req.cookies?.[SESSION_COOKIE];
+        if (!isSessionId(sessionId)) {
+            res.status(401).json(sessionErrors.missing);
+            return;
         }
-    }
+
+        const resolution = await resolver.resolve(sessionId);
+        if (resolution.result === 'invalid') {
+            res.status(401).json(sessionErrors.invalid);
+            return;
+        }
+        if (resolution.result === 'unavailable') {
+            res.status(503).json(sessionErrors.unavailable);
+            return;
+        }
+
+        req.clientId = resolution.clientId;
+        next();
+    };
 }
 
-/**
- * Require a valid session cookie. Verifies the JWT (shared secret with the auth
- * service) and attaches `req.clientId`; responds 401 if the cookie is missing or
- * invalid. Every pattern route then scopes its work to `req.clientId`, so a client
- * can only ever read/write its own patterns.
- */
-export async function requireClient(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const token = req.cookies?.[SESSION_COOKIE];
-    if (typeof token !== "string" || token.length === 0) {
-        res.status(401).json({ error: "no session" });
-        return;
-    }
-
-    try {
-        req.clientId = await verifySession(token);
-        next();
-    } catch {
-        res.status(401).json({ error: "invalid or expired session" });
-    }
+function isSessionId(value: unknown): value is string {
+    return typeof value === 'string' && value.length > 0;
 }

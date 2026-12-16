@@ -1,0 +1,6 @@
+[
+    {
+        "createIndexes": "patterns",
+        "indexes": [{ "key": { "owner": 1, "updatedAt": -1 }, "name": "owner_updatedAt" }]
+    }
+]
