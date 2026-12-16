@@ -1,9 +1,9 @@
 import * as consts from './consts.js';
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
-import { MongoServerError, type Db, type Document } from 'mongodb';
 import type { MigrationFiles } from './migrationFiles.js';
 import type { AppliedMigration, MigrationLock } from './types.js';
+import { MongoServerError, type Db, type Document } from 'mongodb';
 
 export class DbMigrator {
     private readonly holder = randomUUID();

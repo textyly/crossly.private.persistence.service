@@ -42,7 +42,8 @@ export class PatternsManager implements IPatternsManager {
 
     private async toPackedModel(stored: Pattern): Promise<Buffer> {
         const { version, name, fabric, threads } = stored;
-        const fields = JSON.stringify({ version, name, fabric, threads });
+        const known = { version, name, fabric, threads };
+        const fields = JSON.stringify(known);
         const paths = await unpackText(stored.paths);
         const openFields = fields.slice(0, -1);
         const json = `${openFields},"pattern":${paths}}`;

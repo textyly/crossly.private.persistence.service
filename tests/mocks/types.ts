@@ -1,3 +1,7 @@
+import type { Pattern } from '../../src/repository/types.js';
+
+export type OwnedPattern = Pattern & { clientId: string; updatedAt: Date };
+
 export type ReceivedSpan = { name: string; kind: number; traceId: string };
 
 export type ReceivedLog = { body: { stringValue?: string }; traceId?: string };

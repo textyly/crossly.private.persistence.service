@@ -4,8 +4,8 @@ import type { IClientResolver } from './auth/types.js';
 import { patternsPath } from './controllers/consts.js';
 import { requireClient } from './auth/requireClient.js';
 import { handleErrors } from './errors/handleErrors.js';
-import type { IPatternsRepository } from './repository/types.js';
 import { PatternsManager } from './managers/patternsManager.js';
+import type { IPatternsRepository } from './repository/types.js';
 import { HealthController } from './controllers/healthController.js';
 import { PatternsController } from './controllers/patternsController.js';
 

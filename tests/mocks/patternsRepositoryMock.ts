@@ -1,7 +1,6 @@
-import type { PatternSummary } from '@textyly/crossly-private-persistence-contracts';
+import type { OwnedPattern } from './types.js';
 import type { IPatternsRepository, Pattern } from '../../src/repository/types.js';
-
-type OwnedPattern = Pattern & { clientId: string; updatedAt: Date };
+import type { PatternSummary } from '@textyly/crossly-private-persistence-contracts';
 
 export class PatternsRepositoryMock implements IPatternsRepository {
     private readonly store: Map<string, OwnedPattern> = new Map();

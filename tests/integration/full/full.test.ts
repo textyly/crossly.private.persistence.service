@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 import request from 'supertest';
-import { gunzipSync, gzipSync } from 'node:zlib';
 import { rose, tulip } from '../../consts.js';
 import type { Guest } from '../auth/types.js';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { createApp } from '../../../src/createApp.js';
 import { authUrl, newGuest } from '../auth/testAuth.js';
 import { databaseTimeouts } from '../repository/consts.js';

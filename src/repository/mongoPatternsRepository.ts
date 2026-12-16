@@ -2,15 +2,16 @@ import * as consts from './consts.js';
 import type { IDatabase } from '../db/types.js';
 import { Binary, ObjectId, type Db, type WithId } from 'mongodb';
 import { StorageUnavailable } from '../errors/storageUnavailable.js';
-import type { PatternSummary } from '@textyly/crossly-private-persistence-contracts';
 import type { IPatternsRepository, Pattern, PatternDocument } from './types.js';
+import type { PatternSummary } from '@textyly/crossly-private-persistence-contracts';
 
 export class MongoPatternsRepository implements IPatternsRepository {
     public constructor(private readonly database: IDatabase) {}
 
     public async list(clientId: string): Promise<PatternSummary[]> {
+        const owned = { owner: clientId };
         const documents = await this.database.run((db) => this.patterns(db)
-            .find({ owner: clientId })
+            .find(owned)
             .project<WithId<PatternDocument>>(consts.summaryFields)
             .sort(consts.newestFirst)
             .toArray());
@@ -45,11 +46,13 @@ export class MongoPatternsRepository implements IPatternsRepository {
 
     public async replace(id: string, clientId: string, pattern: Pattern): Promise<boolean> {
         const paths = new Binary(pattern.paths);
-        return this.change(id, clientId, { ...pattern, paths });
+        const fields = { ...pattern, paths };
+        return this.change(id, clientId, fields);
     }
 
     public async rename(id: string, clientId: string, name: string): Promise<boolean> {
-        return this.change(id, clientId, { name });
+        const fields = { name };
+        return this.change(id, clientId, fields);
     }
 
     public async delete(id: string, clientId: string): Promise<boolean> {
