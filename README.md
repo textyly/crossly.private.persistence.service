@@ -22,6 +22,10 @@ or press F5 in VS Code. Both do the same:
 
 The other Crossly services also start an Auth service on port 5001, so run one of them at a time, or stop theirs first with `docker compose stop auth`.
 
+## Deploy
+
+The container image comes from the [`Dockerfile`](Dockerfile), and the Kubernetes manifests are in [`deploy/`](deploy/README.md).
+
 ## Test
 
 ```

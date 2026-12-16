@@ -8,7 +8,7 @@ Patterns are kept in MongoDB, one document per pattern: the needle paths compres
 
 - [x] **1. Code.** The template's structure with MongoDB and migrations, sessions checked with the Auth service, and unit tests. Done when the unit tests pass.
 - [x] **2. Local experience.** `compose.yaml` with the latest stable MongoDB and the Auth service, the `setup` and `start` scripts, running and debugging from VS Code, and integration tests. Done when a fresh clone runs with F5.
-- [ ] **3. Image and manifests.** `Dockerfile`, `.dockerignore` and `deploy/`. Done when the image runs and the manifests render.
+- [x] **3. Image and manifests.** `Dockerfile`, `.dockerignore` and `deploy/`. Done when the image runs and the manifests render.
 - [ ] **4. CI.** Tests, image, smoke test, vulnerability scan, manifests, contracts check and publishing. Done when a pull request is checked automatically.
 - [ ] **5. Documentation.** `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and a `README.md` per folder. Done when a newcomer finds their way from the root to the code.
 - [ ] **6. GitHub and npm.** `main` protected with the CI checks required, trusted publishing of the contracts, a public image. Done when a merge publishes everything.
@@ -25,7 +25,7 @@ These need other repositories.
 
 Limits, which the service does not set yet. The only ones are those of one upload request and of one MongoDB document.
 
-- [ ] A cap on how far an upload may unpack. Until then, one crafted upload can exhaust the memory and stop the service.
+- [ ] A cap on how far an upload may unpack. Until then, one crafted upload, or several very large ones at once, can exhaust the memory and stop an instance.
 - [ ] A largest fabric size.
 - [ ] A largest number of patterns per client, and the list in pages.
 - [ ] Stricter checks of a drawing: points inside the fabric, thread numbers that exist.
