@@ -92,7 +92,7 @@ These touch several folders.
 4. Expect it in `tests/unit/config/config.test.ts`. CI reads `deploy/config.env`, so a private setting is the only one to add in `.github/workflows/ci.yml`.
 
 **Change what the API exchanges**
-1. Edit `contracts/src/index.ts`.
+1. Edit `contracts/src/`: the types in `types.ts`, the rules that decide whether a pattern is valid in `dataModelValidator.ts`. Test the rules in `tests/unit/contracts/`. The service imports the contracts as `#contracts`; they are built into `contracts/dist` before it compiles, and the image carries that folder.
 2. Raise the version in `contracts/package.json` in the same pull request; CI refuses it otherwise. Merging publishes it.
 
 **Change the database:** read [`migrations/`](migrations/README.md) first, then add a migration and change the queries in `src/repository/`.

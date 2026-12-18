@@ -1,4 +1,4 @@
-import { isName } from './isPattern.js';
+import { isName } from './isName.js';
 import { validationErrors } from './consts.js';
 import type { UncheckedRename } from './types.js';
 import type { NextFunction, Request, Response } from 'express';

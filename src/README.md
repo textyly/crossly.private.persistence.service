@@ -8,7 +8,7 @@ main.ts           reads the settings, connects the database, starts the server a
 createApp.ts      puts the pieces together into the HTTP application
   auth/           asks the Auth service whose session this is
   controllers/    HTTP: which route does what
-  validation/     rejects an upload or a name that is not valid
+  validation/     rejects an upload or a name that is not valid; the rules for a pattern come from the contracts package
   managers/       the decisions, such as what gets stored and what comes back
     compression/  packs and unpacks what travels and what is stored
   repository/     the database queries

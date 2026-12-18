@@ -56,7 +56,7 @@ CI starts the service with the production values, so it needs no values of its o
 | [`src/`](src/README.md) | the service's code and its API |
 | [`tests/`](tests/README.md) | the tests |
 | [`migrations/`](migrations/README.md) | how the database is prepared |
-| [`contracts/`](contracts/README.md) | the types that clients of the API use |
+| [`contracts/`](contracts/README.md) | the types and the validation rules that clients of the API use |
 | [`deploy/`](deploy/README.md) | how it is deployed to Kubernetes |
 | [`.github/workflows/`](.github/workflows/README.md) | what CI checks and publishes |
 

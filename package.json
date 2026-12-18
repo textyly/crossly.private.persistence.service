@@ -29,6 +29,7 @@
   "author": "textyly community",
   "license": "Apache-2.0",
   "dependencies": {
+    "@textyly/crossly-private-persistence-contracts": "file:contracts",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/instrumentation-console": "^0.8.1",
     "@opentelemetry/instrumentation-express": "^0.74.1",

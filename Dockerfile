@@ -13,6 +13,7 @@ RUN npm run compile
 RUN npm prune --omit=dev --ignore-scripts
 
 FROM node:26-alpine
+RUN apk upgrade --no-cache
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 WORKDIR /app
@@ -20,6 +21,8 @@ WORKDIR /app
 COPY package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/contracts/package.json ./contracts/package.json
+COPY --from=build /app/contracts/dist ./contracts/dist
 COPY migrations ./migrations
 
 USER node

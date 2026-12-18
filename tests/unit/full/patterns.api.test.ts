@@ -170,12 +170,12 @@ describe('patterns API', () => {
         expect(listed.body.patterns).to.deep.equal([]);
     });
 
-    for (const { what, body, error } of consts.refusedUploads) {
+    for (const { what, body, answer } of consts.refusedUploads) {
         it(`rejects an upload of ${what} with 400`, async () => {
             const response = await upload('post', patternsPath, body);
 
             expect(response.status).to.equal(400);
-            expect(response.body).to.deep.equal({ error });
+            expect(response.body).to.deep.equal(answer);
         });
     }
 
