@@ -44,7 +44,7 @@
     "mongodb": "^7.10.0"
   },
   "devDependencies": {
-    "@textyly/crossly-client-auth-contracts": "^0.1.0",
+    "@textyly/crossly-client-auth-contracts": "^0.2.0",
     "@types/chai": "^5.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
