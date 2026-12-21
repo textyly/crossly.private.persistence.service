@@ -1,7 +1,7 @@
 import type { Guest } from './types.js';
 import { missingAuthUrl, newSessionPath } from './consts.js';
 import { SESSION_COOKIE, validatePath } from '../../../src/auth/consts.js';
-import type { SessionResponse } from '@textyly/crossly-client-auth-contracts';
+import type { ValidateResponse } from '@textyly/crossly-client-auth-contracts';
 
 export function authUrl(): string {
     const url = process.env.TEST_AUTH_URL;
@@ -32,7 +32,7 @@ async function clientIdOf(sessionId: string): Promise<string> {
     const headers = { cookie: `${SESSION_COOKIE}=${sessionId}` };
     const request = { headers };
     const response = await fetch(address, request);
-    const session = await response.json() as SessionResponse;
+    const session = await response.json() as ValidateResponse;
 
     return session.clientId;
 }
