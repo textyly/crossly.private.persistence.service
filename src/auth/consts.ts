@@ -6,7 +6,7 @@ export const sessionErrors = {
     unavailable: { error: 'sessions cannot be checked right now' },
 };
 
-export const accountPath = '/api/v1/auth/account';
+export const clientPath = '/api/v1/auth/client';
 
 export const unresolvedClient = {
     invalid: { result: 'invalid' },

@@ -47,7 +47,7 @@ describe('AuthClientResolver', () => {
         const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
         const expectedResolution = { result: 'client', clientId: 'client-1' };
-        const expectedRequest = { url: '/api/v1/auth/account', cookie: 'crossly_session=session-1' };
+        const expectedRequest = { url: '/api/v1/auth/client', cookie: 'crossly_session=session-1' };
         expect(resolution).to.deep.equal(expectedResolution);
         expect(received).to.deep.equal(expectedRequest);
     });
