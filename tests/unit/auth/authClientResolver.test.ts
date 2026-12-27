@@ -41,13 +41,13 @@ describe('AuthClientResolver', () => {
     }
 
     it('returns the client id that Auth answers with', async () => {
-        const session = { clientId: 'client-1', guest: true };
+        const session = { clientId: 'client-1' };
         answer = { status: 200, body: JSON.stringify(session) };
 
         const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
         const expectedResolution = { result: 'client', clientId: 'client-1' };
-        const expectedRequest = { url: '/api/v1/auth/validate', cookie: 'crossly_session=session-1' };
+        const expectedRequest = { url: '/api/v1/auth/client', cookie: 'crossly_session=session-1' };
         expect(resolution).to.deep.equal(expectedResolution);
         expect(received).to.deep.equal(expectedRequest);
     });

@@ -1,5 +1,5 @@
-import { SESSION_COOKIE, unresolvedClient, validatePath } from './consts.js';
-import type { ValidateResponse } from '@textyly/crossly-client-auth-contracts';
+import { SESSION_COOKIE, unresolvedClient, clientPath } from './consts.js';
+import type { ClientResponse } from '@textyly/crossly-client-auth-contracts';
 import type { AuthConfig, IClientResolver, ClientResolution } from './types.js';
 
 export class AuthClientResolver implements IClientResolver {
@@ -29,7 +29,7 @@ export class AuthClientResolver implements IClientResolver {
 
     private async askAuth(sessionId: string): Promise<Response | undefined> {
         try {
-            const url = new URL(validatePath, this.config.url);
+            const url = new URL(clientPath, this.config.url);
             const value = encodeURIComponent(sessionId);
             const headers = { cookie: `${SESSION_COOKIE}=${value}` };
             const signal = AbortSignal.timeout(this.config.timeoutMs);
@@ -47,7 +47,7 @@ export class AuthClientResolver implements IClientResolver {
 
     private async readClientId(response: Response): Promise<string | undefined> {
         const answer: unknown = await response.json().catch(() => undefined);
-        const body = answer as Partial<ValidateResponse> | undefined;
+        const body = answer as Partial<ClientResponse> | undefined;
         const clientId = body?.clientId;
 
         return typeof clientId === 'string' && clientId.length > 0 ? clientId : undefined;

@@ -1,6 +1,6 @@
 export const authTimeoutMs = 5000;
 
-export const newSessionPath = '/api/v1/auth/session';
+export const loginPath = '/api/v1/auth/login';
 
 export const patternsPath = '/api/v1/patterns';
 
